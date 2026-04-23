@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predict — UPR Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    main.predict-main { max-width: 1080px; }
+    .results-table td.mono, .results-table th.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+    .results-table audio { width: 220px; }
+    .upload-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .upload-row label.btn { cursor: pointer; }
+    .file-count { font-size: 0.9rem; color: #555; }
+    .mode-row { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .mode-row label { font-weight: normal; margin: 0; }
+    .results-table.ref-free .ref-only { display: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('index') }}" class="nav-brand">UPR Demo</a>
+    <div class="nav-links">
+      <a href="{{ url_for('record_page') }}">Record</a>
+      <a href="{{ url_for('predict_page') }}" class="active">Predict</a>
+      <a href="{{ url_for('live_page') }}">Live</a>
+    </div>
+  </nav>
+  <main class="predict-main">
+    <div class="card">
+      <h2>UPR Prediction Mode</h2>
+      <p>Upload recorded <code>.wav</code> files (or pick a folder) and the server
+         runs <strong>wav2vec2 phoneme recognition</strong>.
+         <span class="ref-only-hint">In <em>Reference mode</em>, the word is inferred
+         from each filename (last alphabetic token, e.g.
+         <code>s001-elephant.wav → elephant</code>) and the reference G2P is
+         computed with <code>phonemizer</code> (espeak, en-us).</span>
+         <span class="ref-free-hint hidden">In <em>Reference-free mode</em>, only the phoneme
+         prediction is shown — no reference word or G2P.</span></p>
+
+      <div class="mode-row">
+        <strong>Submode:</strong>
+        <label><input type="radio" name="submode" value="reference" checked /> Reference (use list)</label>
+        <label><input type="radio" name="submode" value="reference-free" /> Reference-free</label>
+      </div>
+
+      <div class="form-row">
+        <label for="model-select">Model</label>
+        <select id="model-select">
+          {% for m in models %}
+          <option value="{{ m.key }}">{{ m.key }} — {{ m.repo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="upload-row">
+        <label class="btn btn-secondary" for="file-input">Choose files</label>
+        <input id="file-input" type="file" accept="audio/wav,.wav" multiple hidden />
+
+        <label class="btn btn-secondary" for="folder-input">Pick folder</label>
+        <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+
+        <span class="file-count" id="file-count">No files selected.</span>
+      </div>
+
+      <button id="run-btn" class="btn btn-primary" disabled>Run UPR</button>
+      <p id="run-status" class="status-msg"></p>
+
+      <div id="results-wrap" class="hidden" style="margin-top: 1.25rem;">
+        <h3>Results</h3>
+        <table class="results-table" id="results-table">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th class="ref-only">Word</th>
+              <th class="mono ref-only">G2P (espeak)</th>
+              <th class="mono">Prediction</th>
+              <th>Playback</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/predictor.js') }}"></script>
+</body>
+</html>

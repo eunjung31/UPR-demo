@@ -1,0 +1,13 @@
+# Core inference (used by both the web app and run_predictions.py)
+torch>=2.0
+torchaudio>=2.0
+transformers>=4.40
+numpy>=1.24
+soundfile>=0.12
+
+# CLI: progress bar for run_predictions.py
+tqdm>=4.65
+
+# Web app only (Flask server + reference G2P)
+flask>=3.0
+phonemizer>=3.2

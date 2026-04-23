@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Record — UPR Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('index') }}" class="nav-brand">UPR Demo</a>
+    <div class="nav-links">
+      <a href="{{ url_for('record_page') }}" class="active">Record</a>
+      <a href="{{ url_for('predict_page') }}">Predict</a>
+      <a href="{{ url_for('live_page') }}">Live</a>
+    </div>
+  </nav>
+  <main>
+    <div class="card">
+      <h2>Recording Mode</h2>
+
+      <div id="setup-section">
+        <p>Enter your speaker ID and click <strong>Start Session</strong>.
+           Each session records one list (33 words) in random order.
+           Lists advance automatically: <strong>A → B → C</strong>.
+           Files are saved as <code>{speaker_id}/list{X}/{speaker_id}-{word}.wav</code>.</p>
+        <div class="form-row">
+          <label for="speaker-id">Speaker ID</label>
+          <input type="text" id="speaker-id" placeholder="e.g. s001" autocomplete="off" />
+        </div>
+        <p id="list-info" class="session-label hidden"></p>
+        <button id="start-btn" class="btn btn-primary">Start Session</button>
+        <p id="setup-error" class="error hidden"></p>
+      </div>
+
+      <div id="recording-section" class="hidden">
+        <p class="session-label">Session: <strong id="session-id-label"></strong></p>
+        <p class="session-label" id="save-folder-note"></p>
+        <p class="progress-label">Word <span id="word-index">1</span> of <span id="word-total">33</span></p>
+
+        <div class="word-display" id="word-display"></div>
+
+        <div class="recorder-controls">
+          <button id="record-btn" class="btn btn-record">Record</button>
+          <button id="stop-btn" class="btn btn-stop hidden">Stop</button>
+        </div>
+
+        <div id="review-section" class="hidden">
+          <audio id="preview-audio" controls></audio>
+          <div class="review-buttons">
+            <button id="rerecord-btn" class="btn btn-secondary">Re-record</button>
+            <button id="upload-btn" class="btn btn-primary">Save &amp; Next</button>
+          </div>
+          <p id="upload-status" class="status-msg"></p>
+        </div>
+      </div>
+
+      <div id="done-section" class="hidden">
+        <div class="done-box">
+          <h3 id="done-title">List complete!</h3>
+          <p id="done-detail"></p>
+          <p>Files saved in: <code id="done-folder"></code></p>
+          <div style="display:flex;gap:1rem;justify-content:center;margin-top:1rem">
+            <a href="{{ url_for('record_page') }}" id="next-session-btn" class="btn btn-primary hidden">Start Next List</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Home</a>
+          </div>
+        </div>
+
+        <div id="session-predict" style="margin-top: 1.5rem; border-top: 1px solid #e0e0e0; padding-top: 1rem;">
+          <h3>Run UPR on this session</h3>
+          <p class="session-label">Predict phonemes for every word you just recorded.</p>
+          <div class="form-row">
+            <label for="session-model-select">Model</label>
+            <select id="session-model-select">
+              <option value="xlsr53">xlsr53 — facebook/wav2vec2-xlsr-53-espeak-cv-ft</option>
+              <option value="lv60">lv60 — facebook/wav2vec2-lv-60-espeak-cv-ft</option>
+            </select>
+          </div>
+          <button id="session-predict-btn" class="btn btn-primary">Run UPR</button>
+          <p id="session-predict-status" class="status-msg"></p>
+
+          <div id="session-results-wrap" class="hidden" style="margin-top: 1rem; overflow-x: auto;">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Word</th>
+                  <th style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.85rem;">G2P (espeak)</th>
+                  <th style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.85rem;">Prediction</th>
+                  <th>Playback</th>
+                </tr>
+              </thead>
+              <tbody id="session-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/words.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/recorder.js') }}"></script>
+</body>
+</html>

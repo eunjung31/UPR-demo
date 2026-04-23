@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live — UPR Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    main.live-main { max-width: 900px; }
+
+    .live-top { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .live-top .form-row { margin-bottom: 0; flex: 1 1 180px; }
+
+    .live-record-area { text-align: center; margin-bottom: 1.25rem; }
+    .live-word { font-size: 2.8rem; font-weight: 700; color: #2c3e50; margin: 1rem 0; min-height: 3.5rem; }
+    .live-status { font-size: 0.9rem; color: #888; min-height: 1.2em; }
+
+    .live-result { background: #f9f9f9; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .live-result .label { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+    .live-result .value { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.1rem; }
+    .live-result-pair { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .live-result-pair > div { flex: 1 1 200px; }
+
+    .history-table td.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+    .history-table audio { width: 180px; }
+    .history-table { margin-top: 0.75rem; }
+
+    .recording-indicator { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e74c3c; margin-right: 0.4rem; animation: pulse-dot 0.8s ease-in-out infinite alternate; vertical-align: middle; }
+    @keyframes pulse-dot { from { opacity: 1; } to { opacity: 0.3; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('index') }}" class="nav-brand">UPR Demo</a>
+    <div class="nav-links">
+      <a href="{{ url_for('record_page') }}">Record</a>
+      <a href="{{ url_for('predict_page') }}">Predict</a>
+      <a href="{{ url_for('live_page') }}" class="active">Live</a>
+    </div>
+  </nav>
+  <main class="live-main">
+    <div class="card">
+      <h2>Live Record &amp; Predict</h2>
+      <p>Type a word (or pick from a list), record, and see the phoneme prediction instantly.</p>
+
+      <div class="live-top">
+        <div class="form-row">
+          <label for="model-select">Model</label>
+          <select id="model-select">
+            {% for m in models %}
+            <option value="{{ m.key }}">{{ m.key }} — {{ m.repo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="list-select">Word list (optional)</label>
+          <select id="list-select">
+            <option value="">— free input —</option>
+            <option value="A">List A</option>
+            <option value="B">List B</option>
+            <option value="C">List C</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="word-input">Word</label>
+          <input type="text" id="word-input" placeholder="e.g. elephant" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- big word display + record controls -->
+      <div class="live-record-area">
+        <div class="live-word" id="word-display"></div>
+        <div class="recorder-controls">
+          <button id="record-btn" class="btn btn-record" disabled>Record</button>
+          <button id="stop-btn" class="btn btn-stop hidden">Stop</button>
+          <button id="reset-btn" class="btn btn-secondary">Reset</button>
+        </div>
+        <p class="live-status" id="status"></p>
+      </div>
+
+      <!-- latest result -->
+      <div id="latest-result" class="live-result hidden">
+        <div class="live-result-pair">
+          <div><div class="label">G2P (espeak)</div><div class="value" id="res-g2p"></div></div>
+          <div><div class="label">Prediction</div><div class="value" id="res-pred"></div></div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <audio id="res-audio" controls style="width:100%;"></audio>
+        </div>
+      </div>
+
+      <!-- history -->
+      <div id="history-wrap" class="hidden" style="margin-top:1.5rem;">
+        <h3>History</h3>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Word</th>
+              <th class="mono">G2P</th>
+              <th class="mono">Prediction</th>
+              <th>Playback</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/words.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/live.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPR Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('index') }}" class="nav-brand">UPR Demo</a>
+    <div class="nav-links">
+      <a href="{{ url_for('record_page') }}">Record</a>
+      <a href="{{ url_for('predict_page') }}">Predict</a>
+      <a href="{{ url_for('live_page') }}">Live</a>
+    </div>
+  </nav>
+  <main>
+    <div class="card center-card">
+      <h1>Universal Phoneme Recognition — Demo</h1>
+      <p>Record English words and run phoneme recognition with
+         <code>wav2vec2-phoneme-xlsr</code>.</p>
+      <div class="mode-buttons">
+        <a href="{{ url_for('record_page') }}" class="btn btn-primary">Recording Mode</a>
+        <a href="{{ url_for('predict_page') }}" class="btn btn-secondary">UPR Predictions</a>
+        <a href="{{ url_for('live_page') }}" class="btn btn-secondary">Live</a>
+      </div>
+      <p class="session-label" style="margin-top:1.5rem;">
+        Recording uses three English lists (A, B, C — 33 words each), advanced
+        automatically per speaker. Prediction accepts any uploaded <code>.wav</code>
+        files recorded with this tool.
+      </p>
+    </div>
+  </main>
+</body>
+</html>
